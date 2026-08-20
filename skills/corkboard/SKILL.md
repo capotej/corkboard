@@ -592,7 +592,7 @@ some:page  L45   DW004 WARNING  Markdown heading (#) renders ...        -> =====
 | **DW004** | WARNING | Markdown `# Heading` → renders as literal text | ✅ `=…=` heading |
 | **DW005** | WARNING | Markdown `[t](url)` → renders as literal text | ✅ `[[url\|t]]` |
 | **DW006** | WARNING | Markdown ` ``` ` / `~~~` fence → renders as literal text | ✅ `<code>`/`</code>` |
-| **DW007** | WARNING | namespace-relative `[[bare]]` → resolves under the page's ns | ✅ `[[:bare]]` |
+| **DW007** | WARNING | namespace-relative `[[bare]]` → resolves under the page's ns | ✅ `[[:ns:bare]]` (resolution-preserving) |
 | **DW008** | WARNING | `[[link]]` inside a `==== heading ====` → renders raw | report only |
 | **DW009** | WARNING | MediaWiki `<gallery>` / `<figure>` / `<figcaption>` → literal text | report only |
 
