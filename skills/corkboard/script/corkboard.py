@@ -923,8 +923,15 @@ def _is_relative_bare(target):
 
 
 def _dw007_fix_line(line, namespace):
-    """Prepend ':' to every namespace-relative bare link on `line`.
-    Returns (fixed_line, count). No-op when namespace is empty (root)."""
+    """Namespace-qualify every namespace-relative bare link on `line`.
+    Returns (fixed_line, count). No-op when namespace is empty (root).
+
+    The fix is resolution-preserving: a bare [[token]] on a page in ns
+    resolves to ns:token, so the fix emits [[:ns:token]] — the SAME target,
+    in root-qualified absolute form. (Prepending just ':' would retarget the
+    link to the root-namespace token, a DIFFERENT page — verified breakage:
+    [[syntax]] on wiki:dokuwiki resolved to the existing wiki:syntax, but the
+    old fix emitted [[:syntax]], pointing at a non-existent root page.)"""
     if not namespace:
         return line, 0
     count = 0
@@ -934,7 +941,7 @@ def _dw007_fix_line(line, namespace):
         inner = m.group(1)
         if _is_relative_bare(inner.split("|", 1)[0]):
             count += 1
-            return "[[:" + inner + "]]"
+            return "[[:" + namespace + ":" + inner + "]]"
         return m.group(0)
 
     return _LINK_INNER.sub(repl, line), count
@@ -1086,7 +1093,8 @@ def _dw007(lines, mask, namespace):
                 "WARNING",
                 "Namespace-relative link(s) "
                 + ", ".join(f"[[{t}]]" for t in targets)
-                + f" resolve under {namespace}: — prefer absolute [[:…]]",
+                + f" resolve under {namespace}: — use absolute [[:{namespace}:…]]"
+                + " (same target, root-qualified)",
                 fixed,
             )
         )

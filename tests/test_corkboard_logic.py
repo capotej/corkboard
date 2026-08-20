@@ -509,7 +509,7 @@ def test_lint_dw007_namespace_relative_links():
     # [[start]] on a page in projects: resolves to projects:start, not root.
     f = cb.lint_wikitext("[[start]]", "projects")
     check("bare token flagged in a namespace", _rules(f), ["DW007"])
-    check("bare token fix prepends colon", f[0].suggestion, "[[:start]]")
+    check("bare token fix namespace-qualifies (resolution-preserving)", f[0].suggestion, "[[:projects:start]]")
     check("absolute [[:start]] is clean", _rules(cb.lint_wikitext("[[:start]]", "projects")), [])
     check(
         "multi-segment [[a:b]] is clean (root-relative)",
@@ -599,9 +599,9 @@ def test_lint_fix():
     check("DW004 fix", cb.lint_fix("# H")[0], "====== H ======")
     check("DW005 fix", cb.lint_fix("[t](u)")[0], "[[u|t]]")
     check("DW006 fix", cb.lint_fix("```python\nx\n```"), ("<code python>\nx\n</code>", 2))
-    check("DW007 fix (needs namespace)", cb.lint_fix("[[start]]", "projects")[0], "[[:start]]")
+    check("DW007 fix resolution-preserving", cb.lint_fix("[[start]]", "projects")[0], "[[:projects:start]]")
     # cascade: markdown link [t](bare) -> [[bare|t]] -> DW007 absolutizes -> [[:bare|t]]
-    check("DW005->DW007 cascade", cb.lint_fix("[t](start)", "projects")[0], "[[:start|t]]")
+    check("DW005->DW007 cascade", cb.lint_fix("[t](start)", "projects")[0], "[[:projects:start|t]]")
     # report-only rules (DW003/8/9) are NOT touched by --fix
     fixed, n = cb.lint_fix("<gallery>")
     check("DW009 not auto-fixed", fixed, "<gallery>")
